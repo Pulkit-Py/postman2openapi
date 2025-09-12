@@ -8,7 +8,7 @@ setup(
     name="postman2openapi",
     version="1.0.1",  # Updated version
     author="Pulkit-Py",
-    author_email="your.email@example.com",
+    author_email="pulkitsaini127@gmail.com",
     description="Convert Postman Collections to OpenAPI (Swagger) specification",
     long_description=long_description,
     long_description_content_type="text/markdown",
