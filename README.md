@@ -1,98 +1,70 @@
+# postman2openapi
 
-# Postman2OpenAPI
+[![PyPI](https://img.shields.io/pypi/v/postman2openapi)](https://pypi.org/project/postman2openapi/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A Python module to convert Postman collections to OpenAPI (Swagger) format without any third-party dependencies.
+Convert Postman collections to **OpenAPI 3.0** (Swagger) specs in YAML or JSON. The only dependency is PyYAML.
 
-## Installation
+## Install
 
 ```bash
 pip install postman2openapi
 ```
 
+Requires Python 3.7 or later.
+
 ## Usage
 
+Export your collection from Postman as JSON, then run:
+
 ```python
-from postman2openapi import PostmanToOpenAPIConverter, read_postman_collection, write_openapi_spec
+from postman2openapi import (
+    PostmanToOpenAPIConverter,
+    read_postman_collection,
+    write_openapi_spec,
+)
 
-# Read your Postman collection
-collection_data = read_postman_collection("path/to/collection.json")
+collection = read_postman_collection("collection.json")
+spec = PostmanToOpenAPIConverter().parse_postman_collection(collection)
 
-# Create converter instance
-converter = PostmanToOpenAPIConverter()
-
-# Convert to OpenAPI
-openapi_spec = converter.parse_postman_collection(collection_data)
-
-# Save as YAML (default) or JSON
-write_openapi_spec(openapi_spec, "openapi_spec.yaml")  # For YAML
-write_openapi_spec(openapi_spec, "openapi_spec.json", format="json")  # For JSON
+write_openapi_spec(spec, "openapi.yaml")                 # YAML (default)
+write_openapi_spec(spec, "openapi.json", format="json")  # JSON
 ```
 
-## Features
+Create a new converter for each collection, because it keeps the paths it has already converted.
 
-- Converts Postman collections to OpenAPI 3.0.0 specification
-- Supports:
-  - Basic request information (URL, method, description)
-  - Query parameters
-  - Request bodies (JSON and form-data)
-  - Path parameters
-  - Folder structure
-- No third-party dependencies except PyYAML
-- Outputs in both YAML and JSON formats
+## What gets converted
+
+| Postman | OpenAPI |
+|---|---|
+| Collection name, description, version | `info` |
+| Request URL and method | `paths` |
+| Request name and description | `summary` and `description` |
+| Query parameters | `parameters` |
+| JSON body | `requestBody` with a schema inferred from the example |
+| Form-data body | `multipart/form-data` schema |
+
+## Limitations
+
+- Folder names become part of the path: `/users` inside a folder called `Admin` becomes `/Admin/users`.
+- Postman `:id` path variables are not turned into OpenAPI `{id}` parameters.
+- Authentication, headers and saved example responses are not converted. Every operation gets a generic `200` response.
+
+Review the generated spec before publishing it.
 
 ## Development
 
-To set up the development environment:
-
 ```bash
-# Clone the repository
 git clone https://github.com/Pulkit-Py/postman2openapi.git
 cd postman2openapi
-
-# Create a virtual environment
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install development dependencies
+source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -e ".[dev]"
-
-# Run tests
 pytest
 ```
 
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
+Issues and pull requests are welcome.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-
-## Author
-
-Created by [Pulkit-Py](https://github.com/Pulkit-Py)
-
-### Connect with Me
-
-- 🌐 Website: [Py Digital Solution](https://www.pydigitalsolution.me/)
-- 💼 LinkedIn: [Pulkit-Py](https://www.linkedin.com/in/pulkit-py/)
-- 📸 Instagram: [@pulkit.py](https://www.instagram.com/pulkit_py/)
-- 🐙 GitHub: [@Pulkit-Py](https://github.com/Pulkit-Py)
-
-## Package Information
-
-- **Version**: 1.0.0
-- **Last Updated**: 2025-05-04
-- **Created**: 2025-05-04
-- **PyPI**: [postman2openapi](https://pypi.org/project/postman2openapi/)
-
-## Support
-
-If you found this project helpful, consider:
-- Giving it a ⭐ on GitHub
-- Following me on social media
-- Sharing it with others who might find it useful
-
----
-<p align="center">Made with ❤️ by <a href="https://github.com/Pulkit-Py">Pulkit-Py</a> From 🇮🇳 India</p>
+[MIT](LICENSE) © [Pulkit Saini](https://github.com/Pulkit-Py)
