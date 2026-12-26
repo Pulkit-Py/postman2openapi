@@ -68,7 +68,7 @@ Auth types that OpenAPI can't describe, such as AWS Signature, are skipped with 
 ## Limitations
 
 - Folder names become operation tags. Requests with the same HTTP method and path in different folders share a single operation, so the last one wins.
-- Saved responses use the first sample schema per status and media type. Non-JSON bodies are treated as plain text. Review example values before sharing a spec.
+- Saved responses use the first sample schema per status and media type. Non-JSON bodies are treated as plain text. Body values are omitted from the generated responses.
 
 Review the generated spec before publishing it.
 

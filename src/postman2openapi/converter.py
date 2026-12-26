@@ -358,7 +358,7 @@ class PostmanToOpenAPIConverter:
         elif isinstance(data, str):
             return {"type": "string"}
         elif data is None:
-            return {"type": "null"}
+            return {"nullable": True}
         return {}
     
     def _process_form_data(self, formdata: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -376,7 +376,7 @@ class PostmanToOpenAPIConverter:
     
     def _saved_responses(self, examples: List[Dict[str, Any]]) -> Dict[str, Any]:
         responses = {}
-        for index, example in enumerate(examples, 1):
+        for example in examples:
             code = str(example.get("code", ""))
             if len(code) != 3 or not code.isdecimal() or not 100 <= int(code) <= 599:
                 continue
@@ -391,10 +391,9 @@ class PostmanToOpenAPIConverter:
             except ValueError:
                 value = body
                 media = "text/plain"
-            content = response.setdefault("content", {}).setdefault(media, {"examples": {}})
-            if "schema" not in content and value is not None:
-                content["schema"] = self._generate_schema(value)
-            content["examples"][f"example{index}"] = {"summary": name, "value": value}
+            content = response.setdefault("content", {})
+            if media not in content:
+                content[media] = {"schema": self._generate_schema(value)}
         return responses or self._generate_default_response()
 
     def _generate_default_response(self) -> Dict[str, Any]:

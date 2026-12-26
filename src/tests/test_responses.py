@@ -17,10 +17,27 @@ def test_saved_responses():
     assert result["200"]["description"] == "Found"
     data = result["200"]["content"]["application/json"]
     assert data["schema"]["properties"]["name"]["type"] == "string"
-    assert [e["value"]["name"] for e in data["examples"].values()] == ["Sam", "Jo"]
+    assert "examples" not in data
     text = result["404"]["content"]["text/plain"]
-    assert text["examples"]["example3"]["value"] == "No profile"
+    assert text == {"schema": {"type": "string"}}
     assert result["204"] == {"description": "Empty"}
+
+
+def test_response_values_stay_out_of_spec():
+    import json
+
+    item = {"request": {"url": {"path": ["login"]}}, "response": [
+        {"code": 200, "body": '{"access_token":"PRIVATE_SAMPLE"}'},
+        {"code": 403, "body": "PRIVATE_SAMPLE"},
+    ]}
+    spec = PostmanToOpenAPIConverter().parse_postman_collection({"item": [item]})
+    assert "PRIVATE_SAMPLE" not in json.dumps(spec)
+
+
+def test_nullable_response_field():
+    result = responses([{"code": 200, "body": '{"nick":null}'}])
+    schema = result["200"]["content"]["application/json"]["schema"]
+    assert schema["properties"]["nick"] == {"nullable": True}
 
 
 def test_default_when_no_usable_examples():
