@@ -112,7 +112,7 @@ class PostmanToOpenAPIConverter:
         operation = {
             "summary": request_item.get("name", ""),
             "description": request.get("description", ""),
-            "responses": self._generate_default_response(),
+            "responses": self._saved_responses(request_item.get("response") or []),
         }
         
         if folders:
@@ -358,7 +358,7 @@ class PostmanToOpenAPIConverter:
         elif isinstance(data, str):
             return {"type": "string"}
         elif data is None:
-            return {"type": "null"}
+            return {"nullable": True}
         return {}
     
     def _process_form_data(self, formdata: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -374,6 +374,28 @@ class PostmanToOpenAPIConverter:
             "properties": properties
         }
     
+    def _saved_responses(self, examples: List[Dict[str, Any]]) -> Dict[str, Any]:
+        responses = {}
+        for example in examples:
+            code = str(example.get("code", ""))
+            if len(code) != 3 or not code.isdecimal() or not 100 <= int(code) <= 599:
+                continue
+            name = example.get("name") or example.get("status") or f"Response {code}"
+            response = responses.setdefault(code, {"description": name})
+            body = example.get("body")
+            if not isinstance(body, str) or not body:
+                continue
+            try:
+                value = json.loads(body)
+                media = "application/json"
+            except ValueError:
+                value = body
+                media = "text/plain"
+            content = response.setdefault("content", {})
+            if media not in content:
+                content[media] = {"schema": self._generate_schema(value)}
+        return responses or self._generate_default_response()
+
     def _generate_default_response(self) -> Dict[str, Any]:
         """Generate a default response object."""
         return {
