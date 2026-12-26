@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+### Changed
+- Folders now supply tags in nesting order. Regenerate clients that relied on folder-prefixed paths.
+
 ### Added
+- Postman `:id` path variables become `{id}` with a required path parameter.
 - Docker image on GitHub Packages: `ghcr.io/pulkit-py/postman2openapi`.
 
 ## 1.1.0

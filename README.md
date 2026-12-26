@@ -67,8 +67,7 @@ Auth types that OpenAPI can't describe, such as AWS Signature, are skipped with 
 
 ## Limitations
 
-- Folder names become part of the path: `/users` inside a folder called `Admin` becomes `/Admin/users`.
-- Postman `:id` path variables are not turned into OpenAPI `{id}` parameters.
+- Folder names become operation tags. Requests with the same HTTP method and path in different folders share a single operation, so the last one wins.
 - Saved responses use the first sample schema per status and media type. Non-JSON bodies are treated as plain text. Review example values before sharing a spec.
 
 Review the generated spec before publishing it.
