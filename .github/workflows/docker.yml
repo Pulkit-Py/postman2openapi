@@ -1,0 +1,72 @@
+# Publishes the Docker image to ghcr.io when a GitHub release is published.
+# Run it by hand (Actions > Docker image > Run workflow) to publish the current version again.
+name: Docker image
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/pulkit-py/postman2openapi
+
+jobs:
+  image:
+    name: Build, test and publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the version
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/postman2openapi/__init__.py)
+          test -n "$version"
+          if [ -n "$TAG" ] && [ "${TAG#v}" != "$version" ]; then
+            echo "::error::Release $TAG does not match the package version $version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - name: Build for testing
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: test
+      - name: Test
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          test "$(docker run --rm test --version)" = "$VERSION"
+          docker run --rm -v "$PWD/docker:/data:ro" test sample.json | tee file.yaml
+          docker run --rm -i test - < docker/sample.json > stdin.yaml
+          cmp file.yaml stdin.yaml
+          grep -q '^openapi: 3' file.yaml
+          grep -q '/users' file.yaml
+          mkdir out
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/docker:/in:ro" -v "$PWD/out:/data" test /in/sample.json -o openapi.json
+          python3 -c 'import json; assert "/users" in json.load(open("out/openapi.json"))["paths"]'
+          if docker run --rm test missing.json; then exit 1; fi
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
+            ${{ env.IMAGE }}:latest

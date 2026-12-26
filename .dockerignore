@@ -1,0 +1,11 @@
+*
+!src
+!docker
+!setup.py
+!setup.cfg
+!pyproject.toml
+!README.md
+!LICENSE
+**/__pycache__
+**/*.egg-info
+src/tests
