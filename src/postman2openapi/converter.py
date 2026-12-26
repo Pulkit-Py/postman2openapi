@@ -312,7 +312,7 @@ class PostmanToOpenAPIConverter:
                     }
                 }
         elif mode == "urlencoded":
-            fields = [field for field in body_data.get("urlencoded", [])
+            fields = [field for field in (body_data.get("urlencoded") or [])
                       if field.get("key") and not field.get("disabled")]
             request_body["content"]["application/x-www-form-urlencoded"] = {
                 "schema": self._process_form_data(fields)
@@ -362,7 +362,7 @@ class PostmanToOpenAPIConverter:
         for item in formdata:
             properties[item.get("key", "")] = {
                 "type": "string",
-                "description": item.get("description", "")
+                "description": self._description(item)
             }
         return {
             "type": "object",
