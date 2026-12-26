@@ -1,3 +1,5 @@
+![postman2openapi: turn a Postman collection into an OpenAPI 3.0 spec](https://raw.githubusercontent.com/Pulkit-Py/postman2openapi/master/docs/social-preview.png)
+
 # postman2openapi
 
 [![PyPI](https://img.shields.io/pypi/v/postman2openapi)](https://pypi.org/project/postman2openapi/)
@@ -40,15 +42,24 @@ Create a new converter for each collection, because it keeps the paths it has al
 | Collection name, description, version | `info` |
 | Request URL and method | `paths` |
 | Request name and description | `summary` and `description` |
-| Query parameters | `parameters` |
+| Query parameters and headers | `parameters` |
+| Authentication | `securitySchemes` and `security` |
 | JSON body | `requestBody` with a schema inferred from the example |
 | Form-data body | `multipart/form-data` schema |
+
+### Authentication
+
+Basic, Bearer, JWT, Digest, API key and OAuth 2.0 are supported. Auth set on the collection or a folder is inherited by the requests inside it, and "No Auth" switches it off, just as in Postman. An `Authorization` header typed in by hand is recognised too.
+
+**Your secrets stay out of the spec.** Header values, tokens, passwords and API keys are never copied.
+
+Auth types that OpenAPI can't describe, such as AWS Signature, are skipped with a warning. OAuth 2.0 without its token or authorization URL is written as Bearer, because OpenAPI requires those URLs.
 
 ## Limitations
 
 - Folder names become part of the path: `/users` inside a folder called `Admin` becomes `/Admin/users`.
 - Postman `:id` path variables are not turned into OpenAPI `{id}` parameters.
-- Authentication, headers and saved example responses are not converted. Every operation gets a generic `200` response.
+- Saved example responses are not converted. Every operation gets a generic `200` response.
 
 Review the generated spec before publishing it.
 

@@ -6,7 +6,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name="postman2openapi",
-    version="1.0.1",  # Updated version
+    version="1.1.0",
     author="Pulkit-Py",
     author_email="pulkitsaini127@gmail.com",
     description="Convert Postman Collections to OpenAPI (Swagger) specification",
@@ -46,7 +46,7 @@ setup(
         "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
     ],
     package_dir={"": "src"},
-    packages=find_packages(where="src"),
+    packages=find_packages(where="src", exclude=["tests", "tests.*"]),
     python_requires=">=3.7",
     install_requires=[
         "pyyaml>=5.1",
