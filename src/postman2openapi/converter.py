@@ -1,5 +1,6 @@
 
 import json
+import re
 import warnings
 from typing import Any, Dict, List, Optional
 
@@ -99,6 +100,10 @@ class PostmanToOpenAPIConverter:
         url_data = request.get("url", {})
         path = self._process_url(url_data, parent_path)
         
+        variables = (url_data.get("variable") or []) if isinstance(url_data, dict) else []
+        descriptions = {v.get("key"): self._description(v) for v in variables if isinstance(v, dict)}
+        path = re.sub(r"(?<=/):([\w.-]+)(?=/|$)", r"{\1}", path)
+
         # Create path item
         if path not in self.converted_paths:
             self.converted_paths[path] = {}
@@ -113,6 +118,11 @@ class PostmanToOpenAPIConverter:
         # Process query and header parameters
         headers = self._active_headers(request.get("header"))
         parameters = self._process_query_params(url_data) + self._process_headers(headers)
+        for name in dict.fromkeys(re.findall(r"(?<!{){([^{}]+)}(?!})", path)):
+            param = {"name": name, "in": "path", "required": True, "schema": {"type": "string"}}
+            if descriptions.get(name):
+                param["description"] = descriptions[name]
+            parameters.append(param)
         if parameters:
             operation["parameters"] = parameters
 
