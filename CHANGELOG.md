@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Folders now supply tags in nesting order. Regenerate clients that relied on folder-prefixed paths.
+
 ### Added
 - Docker image on GitHub Packages: `ghcr.io/pulkit-py/postman2openapi`.
 

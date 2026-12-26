@@ -62,7 +62,7 @@ class PostmanToOpenAPIConverter:
     def _process_items(
         self,
         items: List[Dict[str, Any]],
-        parent_path: str = "",
+        folders: tuple = (),
         folder_security: Optional[List[Dict[str, Any]]] = None,
         default_security: Optional[List[Dict[str, Any]]] = None,
     ) -> None:
@@ -73,18 +73,18 @@ class PostmanToOpenAPIConverter:
         """
         for item in items:
             if "item" in item:  # This is a folder
-                folder_path = f"{parent_path}/{item['name']}" if parent_path else item['name']
+                tags = folders + (item["name"],)
                 security = self._process_auth(item.get("auth"))
                 if security is None:
                     security = folder_security
-                self._process_items(item["item"], folder_path, security, default_security)
+                self._process_items(item["item"], tags, security, default_security)
             else:  # This is a request
-                self._process_request(item, parent_path, folder_security, default_security)
+                self._process_request(item, folders, folder_security, default_security)
     
     def _process_request(
         self,
         request_item: Dict[str, Any],
-        parent_path: str,
+        folders: tuple,
         folder_security: Optional[List[Dict[str, Any]]] = None,
         default_security: Optional[List[Dict[str, Any]]] = None,
     ) -> None:
@@ -97,7 +97,7 @@ class PostmanToOpenAPIConverter:
         
         # Extract URL and path parameters
         url_data = request.get("url", {})
-        path = self._process_url(url_data, parent_path)
+        path = self._process_url(url_data)
         
         # Create path item
         if path not in self.converted_paths:
@@ -110,6 +110,9 @@ class PostmanToOpenAPIConverter:
             "responses": self._generate_default_response(),
         }
         
+        if folders:
+            operation["tags"] = list(dict.fromkeys(folders))
+
         # Process query and header parameters
         headers = self._active_headers(request.get("header"))
         parameters = self._process_query_params(url_data) + self._process_headers(headers)
@@ -131,14 +134,12 @@ class PostmanToOpenAPIConverter:
             
         self.converted_paths[path][method] = operation
     
-    def _process_url(self, url_data: Dict[str, Any], parent_path: str) -> str:
+    def _process_url(self, url_data: Dict[str, Any]) -> str:
         """Process URL data and return OpenAPI path."""
         if isinstance(url_data, str):
             return url_data
             
         path_segments = []
-        if parent_path:
-            path_segments.append(parent_path)
             
         if "path" in url_data:
             for segment in url_data["path"]:
