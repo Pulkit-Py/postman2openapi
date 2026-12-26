@@ -67,7 +67,7 @@ Auth types that OpenAPI can't describe, such as AWS Signature, are skipped with 
 
 ## Limitations
 
-- Folder names become part of the path: `/users` inside a folder called `Admin` becomes `/Admin/users`.
+- Folder names become operation tags. Requests with the same HTTP method and path in different folders share a single operation, so the last one wins.
 - Saved example responses are not converted. Every operation gets a generic `200` response.
 
 Review the generated spec before publishing it.

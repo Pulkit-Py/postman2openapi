@@ -82,6 +82,9 @@ def test_inheritance_and_no_auth():
     )
     get = {path.split("/")[-1]: item["get"] for path, item in spec["paths"].items()}
     assert spec["security"] == [{"bearerAuth": []}]
+    assert spec["paths"]["/folder"]["get"]["tags"] == ["F"]
+    assert spec["paths"]["/nested"]["get"]["tags"] == ["F", "G"]
+    assert "tags" not in get["inherits"]
     assert "security" not in get["inherits"]
     assert get["public"]["security"] == []
     assert get["folder"]["security"] == get["nested"]["security"] == [{"basicAuth": []}]
