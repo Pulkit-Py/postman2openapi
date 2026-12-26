@@ -311,6 +311,12 @@ class PostmanToOpenAPIConverter:
                         "type": "string"
                     }
                 }
+        elif mode == "urlencoded":
+            fields = [field for field in body_data.get("urlencoded", [])
+                      if field.get("key") and not field.get("disabled")]
+            request_body["content"]["application/x-www-form-urlencoded"] = {
+                "schema": self._process_form_data(fields)
+            }
         elif mode == "formdata":
             request_body["content"]["multipart/form-data"] = {
                 "schema": self._process_form_data(body_data.get("formdata", []))
