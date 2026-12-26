@@ -7,7 +7,12 @@
 
 ### Added
 - Postman `:id` path variables become `{id}` with a required path parameter.
+- Saved responses are converted by status code. Their body values are left out of the spec.
+- `x-www-form-urlencoded` bodies are converted.
 - Docker image on GitHub Packages: `ghcr.io/pulkit-py/postman2openapi`.
+
+### Fixed
+- `null` values and form-data descriptions stored as objects no longer produce an invalid spec.
 
 ## 1.1.0
 
