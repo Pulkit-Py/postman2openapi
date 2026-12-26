@@ -35,6 +35,16 @@ write_openapi_spec(spec, "openapi.json", format="json")  # JSON
 
 Create a new converter for each collection, because it keeps the paths it has already converted.
 
+## Docker
+
+No Python needed. This converts `collection.json` in the current folder:
+
+```bash
+docker run --rm -i ghcr.io/pulkit-py/postman2openapi - < collection.json > openapi.yaml
+```
+
+Add `-f json` after the `-` for JSON. The image runs on amd64 and arm64.
+
 ## What gets converted
 
 | Postman | OpenAPI |

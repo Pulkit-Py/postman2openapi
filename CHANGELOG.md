@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Docker image on GitHub Packages: `ghcr.io/pulkit-py/postman2openapi`.
+
 ## 1.1.0
 
 ### Added
