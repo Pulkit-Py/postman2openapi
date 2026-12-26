@@ -322,6 +322,12 @@ class PostmanToOpenAPIConverter:
                         "type": "string"
                     }
                 }
+        elif mode == "urlencoded":
+            fields = [field for field in (body_data.get("urlencoded") or [])
+                      if field.get("key") and not field.get("disabled")]
+            request_body["content"]["application/x-www-form-urlencoded"] = {
+                "schema": self._process_form_data(fields)
+            }
         elif mode == "formdata":
             request_body["content"]["multipart/form-data"] = {
                 "schema": self._process_form_data(body_data.get("formdata", []))
@@ -367,7 +373,7 @@ class PostmanToOpenAPIConverter:
         for item in formdata:
             properties[item.get("key", "")] = {
                 "type": "string",
-                "description": item.get("description", "")
+                "description": self._description(item)
             }
         return {
             "type": "object",
